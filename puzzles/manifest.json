@@ -30,8 +30,8 @@
   "min_arch": 75
  },
  "07_grid_barrier.cu": {
-  "skeleton": "f4b39b0221033bbc",
-  "par": 0,
+  "skeleton": "7fe848831a2e1263",
+  "par": 1,
   "min_arch": 75
  },
  "08_tma_store.cu": {

@@ -2,10 +2,10 @@
 //
 // A software grid barrier. At each barrier, every block's thread 0 reads the generation number, fences, and takes a
 // ticket from a counter. The last block to arrive resets the counter to 0, fences, and increments the generation. The
-// other blocks spin on the generation and fence. The kernel runs 1,024 steps with a barrier after each, because the bug
-// only shows when two blocks arrive at almost the same moment.
+// other blocks spin until the generation changes. The kernel runs 1,024 steps of a stencil with a barrier after each,
+// and each step reads values the neighbouring blocks wrote in the step before.
 //
-// Make every step read the previous step's values. Par: 0.
+// Make every step read the previous step's values. Par: 1. One line in grid_sync looks like a bug and isn't.
 //
 // From: Lucebox's AtomicGridSync.
 #include "common.cuh"
@@ -18,14 +18,14 @@ __device__ void grid_sync(unsigned* count, unsigned* gen) {
     const unsigned g = *(volatile unsigned*)gen;
     __threadfence();
     if (atomicAdd(count, 1u) == gridDim.x - 1) {
-      // >>> edit
-      atomicExch(count, 0u);
-      // <<< edit
+      *count = 0;
       __threadfence();
       atomicAdd(gen, 1u);
     } else {
       while (*(volatile unsigned*)gen == g) {}
+      // >>> edit
       __threadfence();
+      // <<< edit
     }
   }
   __syncthreads();

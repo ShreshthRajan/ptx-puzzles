@@ -45,12 +45,19 @@ accesses. The barrier makes everything before it in thread 0 happen before every
 so their reads come after the acquire and therefore after block 1's writes. Waiting 2 ms is a timing argument; the model
 has no notion of time, and adversarial mode returns the stale value however long the warps wait.
 
-**7. A grid barrier.** `atomicExch(count, 0u)`. Two strong accesses to one location never race: coherence
-orders them, and it follows each thread's program order, so the reset comes after the last arriver's own ticket, which
-came after every other ticket. The plain store was not strong, and nothing ordered it after the other blocks' tickets:
-the last arriver's ticket is relaxed and its fence comes after the reset. Any strong store also works at no cost
-(`st_relaxed(count, 0)`, or a volatile store, which PTX treats as relaxed). A `__threadfence()` between the ticket and
-the reset removes the race too, by making the ticket an acquire, at a cost of one fence.
+**7. A grid barrier.** `__threadfence()` after the spin. A volatile load is relaxed, so the waiting thread 0 has no
+acquire: nothing orders the other blocks' writes of step s before its block's reads in step s + 1. The fence after the
+spin makes the spin's last load an acquire of the last arriver's `__threadfence(); atomicAdd(gen, 1u)` release, and the
+`__syncthreads()` carries it to the block. That release covers every block, not just the last arriver: the last
+arriver's ticket observed every other block's ticket, and each of those followed that block's release fence.
+`fence_acq_rel()` and `ld_acquire(gen)` after the spin work too. `__threadfence_block()` does not: a CTA-scope fence
+does not synchronize with a release from another block.
+
+The line that looks like a bug is the plain reset, `*count = 0`. It is not a race. The last arriver's `atomicAdd`
+returned `gridDim.x - 1`, so it observed every other ticket through the chain of atomics, and the reset follows it in
+program order on the same word, which orders the reset after every other ticket (causality order, PTX 8.9.5). The next
+step's tickets come after the reset through the generation release and the waiters' acquire. An earlier version of
+this puzzle made the reset the bug; that was wrong, and syncsan 0.10.5 and earlier reported it falsely.
 
 **8. The TMA store.** `fence_proxy_async()` in every thread before the barrier. The PTX model has more
 than one proxy: ordinary loads and stores use the generic proxy, and the bulk-copy engine reads shared memory through

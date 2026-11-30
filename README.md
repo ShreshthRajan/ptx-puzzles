@@ -114,7 +114,7 @@ You need Linux on x86-64, an NVIDIA GPU from the T4 or RTX 20 series onward, and
 cards). Puzzle 8 needs an H100 or newer and is skipped on older GPUs.
 
 ```
-pip install syncsan
+pip install "syncsan @ git+https://github.com/ShreshthRajan/syncsan"   # 0.10.6 or newer; PyPI still has 0.10.5
 syncsan build --arch 90     # once, for your GPU: 75 T4, 80 A100, 86 RTX 30, 89 L4 and RTX 40, 90 H100, 120 RTX 50
 python grade.py             # every puzzle
 python grade.py 3           # one puzzle
