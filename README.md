@@ -7,7 +7,7 @@ by [Shreshth Rajan](https://shreshthrajan.com)
 When a GPU kernel passes data between threads that don't share a barrier, it is easy to get the synchronization
 almost right. The kernel gives the right answer on your GPU and passes its tests, and the PTX memory model still allows
 it to give the wrong one. I made these twelve puzzles while learning the memory model. Each one is a small kernel with a
-bug of this kind, and most come from real projects: LLM megakernels, a sparse linear solver, CUTLASS and one of CUDA's
+synchronization bug, most of them of this kind, and most come from real projects: LLM megakernels, a sparse linear solver, CUTLASS and one of CUDA's
 own samples.
 
 Your job is to make each kernel correct with as little synchronization as you can. A race detector,
