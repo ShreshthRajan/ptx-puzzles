@@ -1,7 +1,7 @@
 # Runs in the sandbox: install syncsan for this GPU, then grade. Arguments go to grade.py.
 set -o pipefail
 export DEBIAN_FRONTEND=noninteractive PATH=/opt/conda/bin:$PATH
-SYNCSAN_REF=${SYNCSAN_REF:-4e444a896ff853a483f77ad7c7af54ece187a881}   # syncsan 0.10.6
+SYNCSAN_REF=${SYNCSAN_REF:-a7177f1cc9d203766f762da98abf0947dbe3b017}   # syncsan 0.11.0
 echo "=== setup [$(date +%H:%M:%S)]"
 (apt-get update -qq && apt-get install -y -qq git build-essential >/dev/null) 2>&1 | tail -1
 nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv,noheader
